@@ -239,11 +239,11 @@ for i_start, i_end in intervals:
                     bm = pixels4g[y * pitch + (x // 2)]
                     bm = (bm >> ((x % 2) * 4)) & 0xF
 
-                    if bm >= 12:
+                    if bm >= 10:
                         px += 3
-                    elif bm >= 8:
+                    elif bm >= 7:
                         px += 2
-                    elif bm >= 4:
+                    elif bm >= 3:
                         px += 1
 
                     if (y * bitmap.width + x) % 4 == 3:
