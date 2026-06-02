@@ -47,8 +47,9 @@ void WifiSelectionActivity::onEnter() {
   // Trigger first update to show scanning message
   requestUpdate();
 
-  // Attempt to auto-connect to the last network
-  if (allowAutoConnect) {
+  // Attempt to auto-connect to the last network, unless the caller wants a
+  // scan first so we only try networks that are actually visible.
+  if (allowAutoConnect && !scanBeforeAutoConnect) {
     const std::string lastSsid = WIFI_STORE.getLastConnectedSsid();
     if (!lastSsid.empty()) {
       const auto* cred = WIFI_STORE.findCredential(lastSsid);
@@ -66,7 +67,6 @@ void WifiSelectionActivity::onEnter() {
     }
   }
 
-  // Fallback to scanning
   startWifiScan();
 }
 
@@ -156,7 +156,40 @@ void WifiSelectionActivity::processWifiScanResults() {
   WiFi.scanDelete();
   state = WifiSelectionState::NETWORK_LIST;
   selectedNetworkIndex = 0;
+
+  if (allowAutoConnect && scanBeforeAutoConnect && autoConnectToSavedNetwork()) {
+    return;
+  }
+
   requestUpdate();
+}
+
+bool WifiSelectionActivity::autoConnectToSavedNetwork() {
+  for (size_t i = 0; i < networks.size(); i++) {
+    const auto& network = networks[i];
+    const auto* savedCred = WIFI_STORE.findCredential(network.ssid);
+    if (!savedCred) {
+      continue;
+    }
+
+    // Don't auto-prompt for passwords. If an encrypted network has no saved
+    // password, leave it in the list for manual selection.
+    if (network.isEncrypted && savedCred->password.empty()) {
+      continue;
+    }
+
+    LOG_DBG("WIFI", "Attempting scan-first auto-connect to %s", network.ssid.c_str());
+    selectedNetworkIndex = i;
+    selectedSSID = savedCred->ssid;
+    enteredPassword = savedCred->password;
+    selectedRequiresPassword = network.isEncrypted;
+    usedSavedPassword = true;
+    autoConnecting = true;
+    attemptConnection();
+    return true;
+  }
+
+  return false;
 }
 
 void WifiSelectionActivity::selectNetwork(const int index) {
@@ -392,14 +425,19 @@ void WifiSelectionActivity::loop() {
   if (state == WifiSelectionState::CONNECTION_FAILED) {
     if (mappedInput.wasPressed(MappedInputManager::Button::Back) ||
         mappedInput.wasPressed(MappedInputManager::Button::Confirm)) {
-      // If we were auto-connecting or using a saved credential, offer to forget
-      // the network
-      if (autoConnecting || usedSavedPassword) {
+      // If we were auto-connecting or using a saved credential, optionally
+      // offer to forget the network. Some callers (e.g. KOReader sync from the
+      // reader) prefer to scan and select another saved network without this
+      // fallback prompt.
+      if ((autoConnecting || usedSavedPassword) && promptForgetOnSavedFailure) {
         autoConnecting = false;
         state = WifiSelectionState::FORGET_PROMPT;
         forgetPromptSelection = 0;  // Default to "Cancel"
       } else {
-        // Go back to network list on failure for non-saved credentials
+        autoConnecting = false;
+        usedSavedPassword = false;
+        // Go back to network list on failure for non-saved credentials, or for
+        // saved credentials when the forget prompt is disabled.
         state = WifiSelectionState::NETWORK_LIST;
       }
       requestUpdate();

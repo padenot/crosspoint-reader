@@ -249,9 +249,11 @@ void KOReaderSyncActivity::onEnter() {
     return;
   }
 
-  // Launch WiFi selection subactivity
-  LOG_DBG("KOSync", "Launching WifiSelectionActivity...");
-  startActivityForResult(std::make_unique<WifiSelectionActivity>(renderer, mappedInput),
+  // Launch WiFi selection subactivity. For reader sync, scan first and connect
+  // to a visible network with saved credentials instead of blindly trying the
+  // last connected SSID.
+  LOG_DBG("KOSync", "Launching scan-first WifiSelectionActivity...");
+  startActivityForResult(std::make_unique<WifiSelectionActivity>(renderer, mappedInput, true, true, false),
                          [this](const ActivityResult& result) { onWifiSelectionComplete(!result.isCancelled); });
 }
 
