@@ -32,7 +32,17 @@ CrossPoint is open-source e-reader firmware - community-built, fully hackable, f
   - AP mode (hotspot) and STA mode (join existing Wi-Fi), both with QR helpers
   - Calibre wireless connect flow
   - OPDS browser with saved servers (up to 8), search, pagination, and direct download
-  - OTA update checks and installs from GitHub releases
+
+### Notes for this fork
+
+This branch keeps the upstream feature set intact but makes a few small-reader quality-of-life adjustments:
+
+* Reader screen margin can be adjusted in 1 px steps.
+* EPUB horizontal CSS margin/padding is capped to avoid wasting too much space on the tiny X4 display, while preserving vertical spacing and text indentation.
+* KOReader Sync scans for visible saved WiFi networks before connecting and avoids prompting to remove saved credentials from the sync flow.
+* Applying a remote KOReader Sync position clamps out-of-range synced page numbers after layout.
+
+For more details about the scope of the project, see the [SCOPE.md](SCOPE.md) document.
 
 - **Customization**: multiple themes (Classic, Lyra, Lyra Extended, RoundedRaff), sleep screen modes, front/side button remapping, status bar controls, power-button behavior, refresh cadence, and more.
 
