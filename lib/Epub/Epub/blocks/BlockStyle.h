@@ -23,9 +23,16 @@ struct BlockStyle {
   bool textIndentDefined = false;  // true if text-indent was explicitly set in CSS
   bool textAlignDefined = false;   // true if text-align was explicitly set in CSS
 
-  // Combined horizontal insets (margin + padding)
-  [[nodiscard]] int16_t leftInset() const { return marginLeft + paddingLeft; }
-  [[nodiscard]] int16_t rightInset() const { return marginRight + paddingRight; }
+  // Combined horizontal insets (margin + padding). Publisher CSS can easily waste a lot of room on the
+  // small CrossPoint display, so cap each horizontal inset while preserving a little book styling.
+  static constexpr int16_t MAX_HORIZONTAL_INSET = 4;
+  [[nodiscard]] static int16_t clampHorizontalInset(const int16_t inset) {
+    if (inset > MAX_HORIZONTAL_INSET) return MAX_HORIZONTAL_INSET;
+    if (inset < -MAX_HORIZONTAL_INSET) return -MAX_HORIZONTAL_INSET;
+    return inset;
+  }
+  [[nodiscard]] int16_t leftInset() const { return clampHorizontalInset(marginLeft + paddingLeft); }
+  [[nodiscard]] int16_t rightInset() const { return clampHorizontalInset(marginRight + paddingRight); }
   [[nodiscard]] int16_t totalHorizontalInset() const { return leftInset() + rightInset(); }
 
   // Combine with another block style. Useful for parent -> child styles, where the child style should be
