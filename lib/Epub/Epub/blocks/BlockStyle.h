@@ -32,9 +32,16 @@ struct BlockStyle {
   bool isRtl = false;              // true if resolved direction is RTL
   bool directionDefined = false;   // true if direction was explicitly set in CSS/HTML
 
-  // Combined insets (margin + padding)
-  [[nodiscard]] int16_t leftInset() const { return marginLeft + paddingLeft; }
-  [[nodiscard]] int16_t rightInset() const { return marginRight + paddingRight; }
+  // Combined horizontal insets (margin + padding). Publisher CSS can easily waste room on the
+  // small CrossPoint display, so cap each total side inset while preserving a little book styling.
+  static constexpr int16_t MAX_HORIZONTAL_INSET = 4;
+  [[nodiscard]] static int16_t clampHorizontalInset(const int16_t inset) {
+    if (inset > MAX_HORIZONTAL_INSET) return MAX_HORIZONTAL_INSET;
+    if (inset < -MAX_HORIZONTAL_INSET) return -MAX_HORIZONTAL_INSET;
+    return inset;
+  }
+  [[nodiscard]] int16_t leftInset() const { return clampHorizontalInset(marginLeft + paddingLeft); }
+  [[nodiscard]] int16_t rightInset() const { return clampHorizontalInset(marginRight + paddingRight); }
   [[nodiscard]] int16_t totalHorizontalInset() const { return leftInset() + rightInset(); }
   [[nodiscard]] int16_t topInset() const { return marginTop + paddingTop; }
   [[nodiscard]] int16_t bottomInset() const { return marginBottom + paddingBottom; }
