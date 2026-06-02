@@ -47,6 +47,15 @@ Multi-language support: Read EPUBs in various languages, including English, Span
 See [the user guide](./USER_GUIDE.md) for instructions on operating CrossPoint, including the
 [KOReader Sync quick setup](./USER_GUIDE.md#365-koreader-sync-quick-setup).
 
+### Notes for this fork
+
+This branch keeps the upstream feature set intact but makes a few small-reader quality-of-life adjustments:
+
+* Reader screen margin can be adjusted in 1 px steps.
+* EPUB horizontal CSS margin/padding is capped to avoid wasting too much space on the tiny X4 display, while preserving vertical spacing and text indentation.
+* KOReader Sync scans for visible saved WiFi networks before connecting and avoids prompting to remove saved credentials from the sync flow.
+* Applying a remote KOReader Sync position forces an immediate reader refresh/index pass and clamps out-of-range synced page numbers after layout.
+
 For more details about the scope of the project, see the [SCOPE.md](SCOPE.md) document.
 
 ## Installing
