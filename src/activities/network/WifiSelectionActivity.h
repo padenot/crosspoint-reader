@@ -66,8 +66,14 @@ class WifiSelectionActivity final : public Activity {
   // Whether network was connected using a saved password (skip save prompt)
   bool usedSavedPassword = false;
 
-  // Whether to attempt auto-connect on entry
+  // Whether to attempt auto-connect
   const bool allowAutoConnect;
+
+  // Whether auto-connect should scan first and choose a visible saved network
+  const bool scanBeforeAutoConnect;
+
+  // Whether failed saved-password connections should offer to forget credentials
+  const bool promptForgetOnSavedFailure;
 
   // Whether we are attempting to auto-connect
   bool autoConnecting = false;
@@ -90,6 +96,7 @@ class WifiSelectionActivity final : public Activity {
 
   void startWifiScan();
   void processWifiScanResults();
+  bool autoConnectToSavedNetwork();
   void selectNetwork(int index);
   void attemptConnection();
   void checkConnectionStatus();
@@ -98,8 +105,12 @@ class WifiSelectionActivity final : public Activity {
   void onComplete(bool connected);
 
  public:
-  explicit WifiSelectionActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool autoConnect = true)
-      : Activity("WifiSelection", renderer, mappedInput), allowAutoConnect(autoConnect) {}
+  explicit WifiSelectionActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, bool autoConnect = true,
+                                 bool scanFirst = false, bool promptForgetOnFailure = true)
+      : Activity("WifiSelection", renderer, mappedInput),
+        allowAutoConnect(autoConnect),
+        scanBeforeAutoConnect(scanFirst),
+        promptForgetOnSavedFailure(promptForgetOnFailure) {}
   void onEnter() override;
   void onExit() override;
   void loop() override;
